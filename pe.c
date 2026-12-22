@@ -336,10 +336,15 @@ generate_hash(char *data, unsigned int datasize,
 	 */
 	SumOfSectionBytes = 0;
 	Section = context->FirstSection;
-	for (index = 0; index < context->NumberOfSections; index++) {
+	for (index = 0; index < context->NumberOfSections; index++, Section++) {
 		EFI_IMAGE_SECTION_HEADER *SectionPtr;
 		char *base;
 		size_t size;
+
+		/* Empty discardable sections contain no bytes to hash. */
+		if ((Section->Characteristics & EFI_IMAGE_SCN_MEM_DISCARDABLE) &&
+		    !Section->SizeOfRawData && !Section->Misc.VirtualSize)
+			continue;
 
 		efi_status = get_section_vma(index, data, datasize, context,
 					     &base, &size, &SectionPtr);
@@ -365,7 +370,6 @@ generate_hash(char *data, unsigned int datasize,
 			pos--;
 		}
 		CopyMem (&SectionHeader[pos], Section, sizeof (EFI_IMAGE_SECTION_HEADER));
-		Section += 1;
 
 	}
 

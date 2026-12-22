@@ -1010,10 +1010,20 @@ verify_buffer (char *data, int datasize,
 
 	efi_status = verify_buffer_authenticode(data, datasize, context,
 						sha_list, parent_verified);
-	if (EFI_ERROR(efi_status))
+	if (EFI_ERROR(efi_status)) {
+		console_print(L"Authenticode verification failed: %r\n", efi_status);
+		PrintErrors();
+		ClearErrors();
 		return efi_status;
+	}
 
-	return verify_buffer_sbat(data, datasize, context);
+	efi_status = verify_buffer_sbat(data, datasize, context);
+	if (EFI_ERROR(efi_status)) {
+		console_print(L"SBAT verification failed: %r\n", efi_status);
+		PrintErrors();
+		ClearErrors();
+	}
+	return efi_status;
 }
 
 /*
