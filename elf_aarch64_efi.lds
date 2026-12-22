@@ -80,6 +80,7 @@ SECTIONS
     *(.rela.data*)
     *(.rela.got*)
     *(.rela.stab*)
+    *(.rela.init_array*)
   }
   _edata = .;
   _data_size = . - _data;
